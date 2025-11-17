@@ -1,9 +1,21 @@
-import './App.css';
+import { EditorContent, useEditor } from '@tiptap/react';
+import StarterKit from '@tiptap/starter-kit';
+import { useState } from 'react';
 
 function App() {
+  const [html, setHtml] = useState('');
+  const editor = useEditor({
+    extensions: [StarterKit],
+    content: '<p>Initial Message</p>',
+  });
+
   return (
     <>
-      <div>hello</div>
+      <EditorContent editor={editor} />
+      <button
+        onClick={() => setHtml(editor.getHTML())}
+      >HTMLに変換</button><br />
+      <textarea value={html} readOnly />
     </>
   );
 }
