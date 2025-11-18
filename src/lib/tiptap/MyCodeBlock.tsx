@@ -12,14 +12,14 @@ export const MyCodeBlock = CodeBlock.extend({
       filename: {
         default: null,
         rendered: false,
-        parseHTML(element) {
+        parseHTML(element: HTMLElement) {
           return element.getAttribute('data-filename');
         }
       },
       language: {
         ...languageOptions,
-        parseHTML(element) {
-          const pre = element.querySelector('pre');
+        parseHTML(element: HTMLElement) {
+          const pre = element.tagName.toLowerCase() === 'pre' ? element : element.querySelector('pre');
           if (!pre || typeof languageOptions.parseHTML !== 'function' ) return null;
           return languageOptions.parseHTML(pre);
         },
@@ -31,7 +31,7 @@ export const MyCodeBlock = CodeBlock.extend({
     return ReactNodeViewRenderer(({node, updateAttributes}) => {
       return (
         <NodeViewWrapper>
-          <div className="richeditorv2-codeblock" data-filename={node.attrs.filename}>
+          <div data-filename={node.attrs.filename}>
             <pre>
               <code className={node.attrs.language ?? ''}>
                 <NodeViewContent />
@@ -57,11 +57,13 @@ export const MyCodeBlock = CodeBlock.extend({
 
   parseHTML() {
     const options = this.parent?.();
-    return [
-      {
+    return [{
         ...options,
-        tag: 'div.richeditorv2-codeblock',
-      },
+        tag: 'div[data-filename]:has(>pre)',
+      }, {
+        ...options,
+        tag: ':not(div[data-filename]) > pre',
+      }
     ]
   },
 
@@ -69,14 +71,17 @@ export const MyCodeBlock = CodeBlock.extend({
     const children = this.parent?.(options);
     const { HTMLAttributes } = options;
 
-    return [
-      'div',
-      {
-        ...HTMLAttributes,
-        'class': 'richeditorv2-codeblock',
-        'data-filename': options.node.attrs.filename,
-      },
-      children
-    ];
+    if (options.node.attrs.filename) {
+      return [
+        'div',
+        {
+          ...HTMLAttributes,
+          'data-filename': options.node.attrs.filename
+        },
+        children
+      ];
+    }
+
+    return this.parent?.(options);
   }
 });
