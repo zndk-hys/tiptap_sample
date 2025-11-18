@@ -17,13 +17,20 @@ function SimpleNodeview() {
     content: '<p>Initial Message</p>',
   });
 
+  const parseHTML = () => {
+    editor.commands.setContent(html);
+  }
+
   return (
     <>
       <EditorContent editor={editor} />
       <button
         onClick={() => setHtml(editor.getHTML())}
-      >HTMLに変換</button><br />
-      <textarea value={html} readOnly />
+      >HTMLに変換</button>
+      <button
+       onClick={parseHTML}
+      >HTMLから読み込み</button><br />
+      <textarea value={html} onChange={e => setHtml(e.target.value)} />
     </>
   );
 }

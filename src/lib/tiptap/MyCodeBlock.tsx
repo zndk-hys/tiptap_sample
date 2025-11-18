@@ -3,22 +3,35 @@ import { NodeViewContent, NodeViewWrapper, ReactNodeViewRenderer } from "@tiptap
 
 export const MyCodeBlock = CodeBlock.extend({
   addAttributes() {
-    const attributes = this.parent?.();
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const attributes = this.parent?.() as any;
+    const languageOptions = attributes?.language ?? {};
 
     return {
       ...attributes,
       filename: {
         default: null,
         rendered: false,
+        parseHTML(element) {
+          return element.getAttribute('data-filename');
+        }
+      },
+      language: {
+        ...languageOptions,
+        parseHTML(element) {
+          const pre = element.querySelector('pre');
+          if (!pre || typeof languageOptions.parseHTML !== 'function' ) return null;
+          return languageOptions.parseHTML(pre);
+        },
       }
-    }
+    };
   },
 
   addNodeView() {
     return ReactNodeViewRenderer(({node, updateAttributes}) => {
       return (
         <NodeViewWrapper>
-          <div data-filename={node.attrs.filename}>
+          <div className="richeditorv2-codeblock" data-filename={node.attrs.filename}>
             <pre>
               <code className={node.attrs.language ?? ''}>
                 <NodeViewContent />
@@ -42,6 +55,16 @@ export const MyCodeBlock = CodeBlock.extend({
     });
   },
 
+  parseHTML() {
+    const options = this.parent?.();
+    return [
+      {
+        ...options,
+        tag: 'div.richeditorv2-codeblock',
+      },
+    ]
+  },
+
   renderHTML(options) {
     const children = this.parent?.(options);
     const { HTMLAttributes } = options;
@@ -50,6 +73,7 @@ export const MyCodeBlock = CodeBlock.extend({
       'div',
       {
         ...HTMLAttributes,
+        'class': 'richeditorv2-codeblock',
         'data-filename': options.node.attrs.filename,
       },
       children
