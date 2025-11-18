@@ -1,9 +1,9 @@
-import HtmlEditor from './components/HtmlEditor';
+import SimpleNodeview from './components/SimpleNodeview';
 
 function App() {
   return (
     <>
-      <HtmlEditor />
+      <SimpleNodeview />
     </>
   );
 }
